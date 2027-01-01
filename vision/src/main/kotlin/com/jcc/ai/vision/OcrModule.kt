@@ -35,7 +35,7 @@ class OnnxOcrModule(
     enum class PreprocessMode { ASPECT_DYNAMIC, FIXED_320 }
     var preprocessMode: PreprocessMode = PreprocessMode.ASPECT_DYNAMIC
 
-    private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
+    private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
     private var session: OrtSession? = null
     private var inputName: String = ""
     private var keys: List<String> = emptyList()

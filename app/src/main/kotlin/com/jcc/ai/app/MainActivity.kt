@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
+        CrashDump.install(applicationContext)
         super.onCreate(b)
         val pipeline = Pipeline(applicationContext)
         setContent { MaterialTheme { Screen(pipeline) } }
