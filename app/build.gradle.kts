@@ -10,6 +10,17 @@ android {
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
+    signingConfigs {
+        create("stableDebug") {
+            storeFile = file("jcc-debug.jks")
+            storePassword = "jcc12345"
+            keyAlias = "jcc"
+            keyPassword = "jcc12345"
+        }
+    }
+    buildTypes {
+        getByName("debug") { signingConfig = signingConfigs.getByName("stableDebug") }
+    }
 }
 dependencies {
     implementation(project(":vision"))
