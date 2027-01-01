@@ -66,3 +66,11 @@ class Pipeline(ctx: Context) {
         lastStatus = "已停止"
     }
 }
+
+/** 进程级单例：Activity 重建/旋转时保留运行中的线程与状态。 */
+object PipelineHolder {
+    @Volatile private var inst: Pipeline? = null
+    fun get(ctx: Context): Pipeline = inst ?: synchronized(this) {
+        inst ?: Pipeline(ctx.applicationContext).also { inst = it }
+    }
+}

@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         CrashDump.install(applicationContext)
         super.onCreate(b)
-        val pipeline = Pipeline(applicationContext)
+        val pipeline = PipelineHolder.get(applicationContext)
         setContent { MaterialTheme { Screen(pipeline) } }
     }
 }
