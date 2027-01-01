@@ -24,6 +24,10 @@ class Pipeline(ctx: Context) {
     @Volatile var lastDecision: Decision? = null
     @Volatile var lastError: String? = null
     @Volatile var lastStatus = "未启动"
+    @Volatile var autoOps: Boolean = false   // 自动操作开关（默认关）
+    private var lastOpAt = 0L
+    private var screenW = 0; private var screenH = 0
+    fun setScreenSize(w: Int, h: Int) { screenW = w; screenH = h }
     private var th: Thread? = null
 
     fun start(intervalMs: Long = 1200L) {
@@ -43,6 +47,7 @@ class Pipeline(ctx: Context) {
                         Thread.sleep(intervalMs); continue
                     }
                     val dec = bridge.pump()
+                    if (dec == null && bridge.stable.gold > 0 && autoOps) autoAct(bridge.stable)
                     frames++
                     lastResult = bridge.lastRaw
                     lastDecision = dec
@@ -58,6 +63,23 @@ class Pipeline(ctx: Context) {
             }
             lastStatus = "已停止"
         }.also { it.isDaemon = true; it.name = "jcc-pipeline" }.also { it.start() }
+    }
+
+    /** 自动操作：只做最低风险的两件事（升级/买第一张），坐标按 2688x1216 比例换算。 */
+    private fun autoAct(st: GameState) {
+        if (screenW <= 0 || screenH <= 0) return
+        val now = System.currentTimeMillis()
+        if (now - lastOpAt < 2000L) return
+        try {
+            if (st.gold >= 4 && st.level in 1..8) {
+                Sh.tap(0.08f * screenW, 0.88f * screenH); lastOpAt = now
+                lastStatus = "自动: 升级"; return
+            }
+            if (st.shop.isNotEmpty() && st.gold >= 3) {
+                Sh.tap(0.24f * screenW, 0.30f * screenH); lastOpAt = now
+                lastStatus = "自动: 买牌 " + st.shop.first()
+            }
+        } catch (t: Throwable) { lastError = "自动操作失败: $t" }
     }
 
     fun stop() {
