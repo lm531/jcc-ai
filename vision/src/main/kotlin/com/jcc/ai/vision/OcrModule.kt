@@ -20,6 +20,11 @@ fun Frame.toBitmap(): Bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.
     it.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(rgba))
 }
 
+/** OCR 接口：真实截图裁切后的区域 → 识别文字。 */
+interface OcrModule {
+    fun recognize(region: Frame, digitsOnly: Boolean = false): OcrResult
+}
+
 /** PP-OCR rec (ONNX Runtime Android)：高度 48，BGR 归一化 [-1,1]，CTC 贪心解码。 */
 class OnnxOcrModule(
     private val ctx: Context,
