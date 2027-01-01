@@ -82,12 +82,12 @@ class OnnxOcrModule(
         data.rewind()
         val shape = longArrayOf(1, 3, rh.toLong(), rw.toLong())
         val tensor = OnnxTensor.createTensor(env, data, shape)
-        val out = s.run(mapOf(inputName to tensor)).use { it[0] as OnnxTensor }
-        // out shape [1, T, C]
-        val info = out.info.shape
+        val res = s.run(mapOf(inputName to tensor)).use { it[0] as OnnxTensor }
+        // res shape [1, T, C]
+        val info = res.info.shape
         val T = info[1].toInt(), C = info[2].toInt()
         @Suppress("UNCHECKED_CAST")
-        val arr = out.value as Array<Array<FloatArray>>
+        val arr = res.getValue() as Array<Array<FloatArray>>
         val sb = StringBuilder(); var confSum = 0f; var confN = 0; var prev = -1
         for (t in 0 until T) {
             var best = 0; var bv = -1e9f
