@@ -7,25 +7,38 @@ import com.jcc.ai.decision.Decision
 import com.jcc.ai.decision.DecisionEngine
 import com.jcc.ai.decision.GameState
 
-/** 连接视觉与决策：FrameSource → VisionEngine.analyze → 连续帧去抖 → GameState → DecisionEngine.decide */
+/** 视觉 → 去抖 → GameState → 决策。低置信度/过期结果不覆盖已确认状态。 */
 class StateBridge(
     private val vision: VisionEngine,
     private val decision: DecisionEngine,
     var frameSource: FrameSource? = null,
-    private val minConfirmFrames: Int = 2
+    private val minConfirmFrames: Int = 2,
+    private val minConfidence: Float = 0.5f,
+    private val staleMs: Long = 5000L
 ) {
     @Volatile var stable: GameState = GameState()
         private set
-    private var pending: GameState = GameState()
-    private var pendingCount: Int = 0
-    var lastConfidence: Float = 0f
+    @Volatile var lastRaw: VisionResult? = null
         private set
+    @Volatile var lastDecision: Decision? = null
+        private set
+    var lastError: String? = null
+        private set
+    private var pending: GameState = GameState()
+    private var pendingCount = 0
+    private var lastAcceptedAt = 0L
 
-    /** 处理一帧；返回去抖确认后的状态对应的决策，未确认时返回 null。 */
     fun pump(): Decision? {
-        val f = frameSource?.next() ?: return null
-        val v: VisionResult = vision.analyze(f)
-        lastConfidence = v.confidence
+        val fs = frameSource ?: return null
+        val f = fs.next() ?: return null
+        val t0 = System.currentTimeMillis()
+        val v: VisionResult = try { vision.analyze(f) } catch (t: Throwable) {
+            lastError = "识别失败: $t"; lastRaw = null; return null
+        }
+        lastRaw = v
+        val dt = System.currentTimeMillis() - t0
+        if (dt > staleMs) { lastError = "识别超时 ${dt}ms"; return null }
+        if (v.confidence < minConfidence) { lastError = "低置信度 ${"%.2f".format(v.confidence)}"; return null }
         val candidate = GameState(
             round = v.round ?: stable.round,
             gold = v.gold ?: stable.gold,
@@ -40,15 +53,14 @@ class StateBridge(
             loseStreak = stable.loseStreak,
             opponentsHp = stable.opponentsHp
         )
-        if (candidate == pending) {
-            pendingCount++
-        } else {
-            pending = candidate
-            pendingCount = 1
-        }
+        if (candidate == pending) pendingCount++ else { pending = candidate; pendingCount = 1 }
         if (pendingCount < minConfirmFrames) return null
-        stable = candidate
-        pendingCount = 0
-        return decision.decide(stable)
+        stable = candidate; pendingCount = 0; lastAcceptedAt = System.currentTimeMillis()
+        val d = decision.decide(stable)
+        lastDecision = d
+        return d
     }
+
+    fun isStale(now: Long = System.currentTimeMillis()): Boolean =
+        lastAcceptedAt > 0 && now - lastAcceptedAt > staleMs
 }

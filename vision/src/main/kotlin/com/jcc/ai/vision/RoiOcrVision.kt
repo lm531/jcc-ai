@@ -1,0 +1,44 @@
+package com.jcc.ai.vision
+
+import android.graphics.Bitmap
+
+/** 真实画面识别：对全屏 Frame 按 ROI 裁切后跑 PP-OCR，识别商店五卡/金币/等级/回合。 */
+class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
+    override fun start(capture: FrameSource): Boolean = true
+    override fun stop() {}
+
+    override fun analyze(frame: Frame): VisionResult {
+        val bmp = frame.toBitmap()
+        val W = bmp.width; val H = bmp.height
+        var confSum = 0f; var confN = 0
+        fun read(fx: Float, fy: Float, fw: Float, fh: Float): OcrResult {
+            val x = (fx * W).toInt().coerceIn(0, W - 1)
+            val y = (fy * H).toInt().coerceIn(0, H - 1)
+            val w = (fw * W).toInt().coerceAtLeast(1).coerceAtMost(W - x)
+            val h = (fh * H).toInt().coerceAtLeast(1).coerceAtMost(H - y)
+            val c = Bitmap.createBitmap(bmp, x, y, w, h)
+            val r = try { ocr.recognize(c) } finally { c.recycle() }
+            confSum += r.confidence; confN++
+            return r
+        }
+        val cardXs = floatArrayOf(0.165f, 0.330f, 0.497f, 0.660f, 0.825f)
+        val shop = ArrayList<CardDetect>()
+        for (i in cardXs.indices) {
+            val r = read(cardXs[i], 0.383f, 0.105f, 0.054f)
+            shop.add(CardDetect(i, r.text.trim().ifEmpty { null }, null, r.confidence))
+        }
+        val g = read(0.86f, 0.60f, 0.12f, 0.07f)
+        val lv = read(0.00f, 0.80f, 0.16f, 0.10f)
+        val rd = read(0.40f, 0.00f, 0.20f, 0.06f)
+        bmp.recycle()
+        val conf = if (confN == 0) 0f else confSum / confN
+        return VisionResult(
+            shop = shop,
+            gold = parseInt(g.text), level = parseInt(lv.text),
+            round = rd.text.trim().ifEmpty { null },
+            confidence = conf, timestampMs = System.currentTimeMillis()
+        )
+    }
+
+    private fun parseInt(s: String): Int? = s.filter { it.isDigit() }.toIntOrNull()
+}

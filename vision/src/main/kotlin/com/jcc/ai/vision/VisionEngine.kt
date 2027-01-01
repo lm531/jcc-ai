@@ -17,7 +17,8 @@ data class VisionResult(
     val gold: Int? = null,
     val level: Int? = null,
     val round: String? = null,
-    val confidence: Float = 0f
+    val confidence: Float = 0f,
+    val timestampMs: Long = System.currentTimeMillis()
 )
 data class CardDetect(val slot: Int, val name: String?, val cost: Int?, val confidence: Float)
 data class UnitDetect(val cell: Int, val name: String?, val confidence: Float)
