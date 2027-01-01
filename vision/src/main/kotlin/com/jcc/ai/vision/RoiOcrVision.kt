@@ -21,15 +21,15 @@ class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
             confSum += r.confidence; confN++
             return r
         }
-        val cardXs = floatArrayOf(0.165f, 0.330f, 0.497f, 0.660f, 0.825f)
+        val cardXs = floatArrayOf(0.175f, 0.330f, 0.478f, 0.648f, 0.800f)
         val shop = ArrayList<CardDetect>()
         for (i in cardXs.indices) {
-            val r = read(cardXs[i], 0.383f, 0.105f, 0.054f)
+            val r = read(cardXs[i], 0.395f, 0.135f, 0.080f)
             shop.add(CardDetect(i, r.text.trim().ifEmpty { null }, null, r.confidence))
         }
-        val g = read(0.86f, 0.60f, 0.12f, 0.07f)
-        val lv = read(0.00f, 0.80f, 0.16f, 0.10f)
-        val rd = read(0.40f, 0.00f, 0.20f, 0.06f)
+        val g = read(0.90f, 0.84f, 0.09f, 0.11f)
+        val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
+        val rd = read(0.38f, 0.005f, 0.06f, 0.05f)
         bmp.recycle()
         val conf = if (confN == 0) 0f else confSum / confN
         return VisionResult(
