@@ -8,7 +8,7 @@
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.jcc.ai.app.shizuku"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="true" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
