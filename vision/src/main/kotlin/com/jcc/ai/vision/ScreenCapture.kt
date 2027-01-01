@@ -22,8 +22,9 @@ class MediaProjectionCapture(private val ctx: Context) : FrameSource {
     }
 
     fun onResult(data: Intent?, w: Int, h: Int, dpi: Int) {
+        val d = data ?: return
         val m = ctx.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        val p = m.getMediaProjection(-1, data) ?: return
+        val p = m.getMediaProjection(-1, d) ?: return
         projection = p
         reader = ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 3)
         p.registerCallback(object : MediaProjection.Callback() {

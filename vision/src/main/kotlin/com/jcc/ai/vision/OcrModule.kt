@@ -86,11 +86,12 @@ class OnnxOcrModule(
         // out shape [1, T, C]
         val info = out.info.shape
         val T = info[1].toInt(), C = info[2].toInt()
-        val fb = out.floatBuffer
+        @Suppress("UNCHECKED_CAST")
+        val arr = out.value as Array<Array<FloatArray>>
         val sb = StringBuilder(); var confSum = 0f; var confN = 0; var prev = -1
         for (t in 0 until T) {
             var best = 0; var bv = -1e9f
-            for (c in 0 until C) { val v = fb.get(t * C + c); if (v > bv) { bv = v; best = c } }
+            for (c in 0 until C) { val v = arr[0][t][c]; if (v > bv) { bv = v; best = c } }
             if (best != 0 && best != prev && best - 1 < keys.size) {
                 sb.append(keys[best - 1]); confSum += bv; confN++
             }
