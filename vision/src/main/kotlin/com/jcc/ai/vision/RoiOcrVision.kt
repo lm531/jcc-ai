@@ -23,15 +23,19 @@ class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
         }
         val cardXs = floatArrayOf(0.175f, 0.330f, 0.478f, 0.648f, 0.800f)
         val shop = ArrayList<CardDetect>()
+        var maxConf = 0f
         for (i in cardXs.indices) {
             val r = read(cardXs[i], 0.395f, 0.135f, 0.080f)
-            shop.add(CardDetect(i, r.text.trim().ifEmpty { null }, null, r.confidence))
+            val ok = r.confidence >= 0.5f
+            val nm = if (ok) r.text.trim().ifEmpty { null } else null
+            if (ok && r.confidence > maxConf) maxConf = r.confidence
+            shop.add(CardDetect(i, nm, null, r.confidence))
         }
         val g = read(0.90f, 0.84f, 0.09f, 0.11f)
         val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
         val rd = read(0.38f, 0.005f, 0.06f, 0.05f)
         bmp.recycle()
-        val conf = if (confN == 0) 0f else confSum / confN
+        val conf = maxOf(maxConf, if (confN == 0) 0f else confSum / confN)
         return VisionResult(
             shop = shop,
             gold = parseInt(g.text), level = parseInt(lv.text),
