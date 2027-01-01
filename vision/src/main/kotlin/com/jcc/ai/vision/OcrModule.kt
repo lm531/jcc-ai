@@ -63,7 +63,8 @@ class OnnxOcrModule(
 
     fun recognize(bmp: Bitmap): OcrResult {
         val s = session ?: throw IllegalStateException(loadError ?: "OCR 未初始化")
-        val W = bmp.width, H = bmp.height
+        val W = bmp.width
+        val H = bmp.height
         if (W <= 0 || H <= 0) throw IllegalArgumentException("空 Bitmap: ${W}x${H}")
         val rh = 48
         val rw = when (preprocessMode) {
