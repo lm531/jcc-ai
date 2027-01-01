@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
 fun Screen(p: Pipeline) {
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { tick++; delay(400) } }
+    val refreshTick = tick   // 读取 tick，订阅状态变化以驱动界面重组
     val granted = Sh.granted()
     val alive = Sh.alive()
     val st = p.bridge.stable
