@@ -7,6 +7,7 @@ import com.jcc.ai.decision.RuleDecisionEngine
 import com.jcc.ai.state.StateBridge
 import com.jcc.ai.vision.OnnxOcrModule
 import com.jcc.ai.vision.RoiOcrVision
+import com.jcc.ai.vision.Sh
 import com.jcc.ai.vision.ShizukuFrameSource
 import com.jcc.ai.vision.VisionResult
 
@@ -38,11 +39,11 @@ class Pipeline(ctx: Context) {
             while (running) {
                 val t0 = System.currentTimeMillis()
                 try {
-                    if (!com.jcc.ai.vision.Sh.alive()) {
+                    if (!Sh.alive()) {
                         lastStatus = "Shizuku 未连接"; lastError = "Shizuku 服务未运行"
                         Thread.sleep(intervalMs); continue
                     }
-                    if (!com.jcc.ai.vision.Sh.granted()) {
+                    if (!Sh.granted()) {
                         lastStatus = "Shizuku 未授权"; lastError = "请授予 Shizuku 权限"
                         Thread.sleep(intervalMs); continue
                     }
