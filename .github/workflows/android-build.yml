@@ -19,10 +19,16 @@ jobs:
 
       - name: Install SDK components
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin 2>/dev/null | head -1)"
+          echo "SDKM=$SDKM"
+          [ -x "$SDKM/sdkmanager" ] || { echo "sdkmanager not found under $ANDROID_HOME"; ls "$ANDROID_HOME/cmdline-tools" 2>/dev/null; exit 1; }
+          echo "$SDKM" >> $GITHUB_PATH
+          yes | "$SDKM/sdkmanager" --licenses > /dev/null || true
+          "$SDKM/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
         shell: bash
 
       - name: Setup Gradle
