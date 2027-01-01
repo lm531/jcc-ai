@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import java.io.InputStream
 import ai.onnxruntime.*
 import kotlin.math.exp
+import kotlin.math.roundToInt
 
 /** OCR 结果：文字、坐标(x,y,w,h)、置信度、时间戳。 */
 data class OcrResult(
@@ -67,7 +68,7 @@ class OnnxOcrModule(
         val rh = 48
         val rw = when (preprocessMode) {
             PreprocessMode.FIXED_320 -> 320
-            PreprocessMode.ASPECT_DYNAMIC -> maxOf(16, Math.round(W * 48f / H))
+            PreprocessMode.ASPECT_DYNAMIC -> maxOf(16, (W * 48f / H).roundToInt())
         }
         if (rw <= 0 || rw > 4096) throw IllegalStateException("模型不支持的输入宽度: rw=$rw (源 ${W}x$H)")
         val scaled = Bitmap.createScaledBitmap(bmp, rw, rh, true)
