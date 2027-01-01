@@ -85,7 +85,8 @@ class OnnxOcrModule(
         val res = s.run(mapOf(inputName to tensor)).use { it[0] as OnnxTensor }
         // res shape [1, T, C]
         val info = res.info.shape
-        val T = info[1].toInt(), C = info[2].toInt()
+        val T = info[1].toInt()
+        val C = info[2].toInt()
         @Suppress("UNCHECKED_CAST")
         val arr = res.getValue() as Array<Array<FloatArray>>
         val sb = StringBuilder(); var confSum = 0f; var confN = 0; var prev = -1
