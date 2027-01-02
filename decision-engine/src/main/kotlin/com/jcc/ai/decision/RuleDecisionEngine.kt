@@ -5,8 +5,17 @@ class RuleDecisionEngine : DecisionEngine {
     override fun decide(state: GameState): Decision {
         val cs = ArrayList<Candidate>()
         val shop = state.shop.filter { it.isNotBlank() }
-        if (shop.isNotEmpty() && state.gold >= 3)
-            cs.add(Candidate("买 " + shop[0], 0.62, 0.55, "金币会减少", "商店有可买棋子且金币足够"))
+        if (shop.isNotEmpty() && state.gold >= 1) {
+            // 按羁绊评分选牌：费用 + 与商店其它牌/场上英雄的羁绊重合
+            var pick = shop[0]; var pickScore = -1
+            for (c in shop) {
+                var sc = (HeroTraits.cost[c] ?: 1) * 2
+                for (o in shop) if (o != c) sc += HeroTraits.shared(c, o) * 3
+                for (b in state.board) sc += HeroTraits.shared(c, b) * 4
+                if (sc > pickScore) { pickScore = sc; pick = c }
+            }
+            cs.add(Candidate("买 " + pick, 0.62, 0.55, "金币会减少", "羁绊评分 $pickScore 最高（商店+场上）"))
+        }
         if (state.level < 9 && state.gold >= 4)
             cs.add(Candidate("升级", 0.70, 0.60, "金币降到4以下", "等级低于9且金币≥4"))
         if (state.gold >= 50)
