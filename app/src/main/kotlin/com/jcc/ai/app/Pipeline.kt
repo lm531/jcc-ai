@@ -102,6 +102,27 @@ class Pipeline(ctx: Context) {
                 Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
                 lastOpAt = now; lastStatus = "自动: 上阵 " + st.bench.first(); return
             }
+            // 自动站位：高费(>=3)放后排(row 3)，低费放前排(row 0)
+            if (st.shop.isEmpty()) {
+                for (i in 0 until 28) {
+                    val nm = st.board.getOrNull(i) ?: continue
+                    val cost = com.jcc.ai.decision.HeroTraits.cost[nm] ?: 2
+                    val row = i / 7; val col = i % 7
+                    val tr = if (cost >= 3) 3 else 0
+                    val need = if (cost >= 3) row < 2 else row > 1
+                    if (!need) continue
+                    for (dc in 0..6) {
+                        val cc = col + if (dc % 2 == 0) dc / 2 else -(dc + 1) / 2
+                        if (cc !in 0..6) continue
+                        val ti = tr * 7 + cc
+                        if (st.board.getOrNull(ti) == null) {
+                            Sh.swipe((0.33f + col * 0.065f) * screenW, (0.30f + row * 0.105f) * screenH,
+                                (0.33f + cc * 0.065f) * screenW, (0.30f + tr * 0.105f) * screenH, 300)
+                            lastOpAt = now; lastStatus = "自动: 站位 " + nm; return
+                        }
+                    }
+                }
+            }
             if (st.bench.size >= 8) {
                 val b = Coords.get("bench_unit"); val se = Coords.get("sell")
                 Sh.tap(b[0] * screenW, b[1] * screenH)
