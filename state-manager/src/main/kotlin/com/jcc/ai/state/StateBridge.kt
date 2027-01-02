@@ -44,6 +44,8 @@ class StateBridge(
             gold = v.gold ?: stable.gold,
             level = v.level ?: stable.level,
             xp = v.xp ?: stable.xp,
+            orbX = v.orbX ?: stable.orbX,
+            orbY = v.orbY ?: stable.orbY,
             hp = stable.hp,
             shop = if (v.shop.any { it.name != null }) v.shop.mapNotNull { it.name } else stable.shop,
             bench = v.bench.mapNotNull { it.name },

@@ -38,6 +38,20 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         // 画面类型判定：5 个卡位中 ≥2 个高置信度名称 → 商店画面
         val shopOpen = shop.count { it.name != null } >= 2
         if (!shopOpen) { for (k in shop.indices) shop[k] = shop[k].copy(name = null) }
+        // 捡球：找画面里的黄色金币球（颜色聚类，粗略取质心）
+        var orbX: Float? = null; var orbY: Float? = null
+        try {
+            val sw = 64; val sh = 36
+            val sb = Bitmap.createScaledBitmap(bmp, sw, sh, true)
+            val px = IntArray(sw * sh); sb.getPixels(px, 0, sw, 0, 0, sw, sh); sb.recycle()
+            var sx = 0f; var sy = 0f; var cnt = 0
+            for (yy in 0 until sh) for (xx in 0 until sw) {
+                val p = px[yy * sw + xx]
+                val rr = (p shr 16) and 255; val gg = (p shr 8) and 255; val bb = p and 255
+                if (rr > 190 && gg > 150 && bb < 90) { sx += xx; sy += yy; cnt++ }
+            }
+            if (cnt >= 2) { orbX = sx / cnt / sw; orbY = sy / cnt / sh }
+        } catch (_: Throwable) { }
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
@@ -57,6 +71,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
             items = itemList,
             gold = parseInt(g.text), level = parseInt(lv.text),
             xp = xpR.text.substringBefore('/').filter { it.isDigit() }.toIntOrNull(),
+            orbX = orbX, orbY = orbY,
             round = Regex("[0-9]+\\s*-\\s*[0-9]+").find(rd.text)?.value?.replace(" ", "")
                 ?: rd.text.trim().ifEmpty { null },
             confidence = conf, timestampMs = System.currentTimeMillis()

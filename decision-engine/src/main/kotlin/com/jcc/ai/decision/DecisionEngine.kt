@@ -18,7 +18,9 @@ data class GameState(
     val items: List<String> = emptyList(),
     val winStreak: Int = 0,
     val loseStreak: Int = 0,
-    val opponentsHp: List<Int> = emptyList()
+    val opponentsHp: List<Int> = emptyList(),
+    val orbX: Float = -1f,
+    val orbY: Float = -1f
 )
 
 data class Candidate(val action: String, val score: Double, val expectedValue: Double, val risk: String, val reason: String)

@@ -73,6 +73,17 @@ class Pipeline(ctx: Context) {
         val now = System.currentTimeMillis()
         if (now - lastOpAt < 2000L) return
         try {
+            // 捡球：画面里有黄色球就点它
+            if (st.orbX >= 0f && st.orbY >= 0f) {
+                Sh.tap(st.orbX * screenW, st.orbY * screenH)
+                lastOpAt = now; lastStatus = "自动: 捡球"; return
+            }
+            // 上阵：把备战席第一格拖到棋盘中心
+            if (st.shop.isEmpty() && st.board.isEmpty() && st.gold >= 0 && now - lastOpAt > 3000L) {
+                val b = Coords.get("bench_unit"); val bc = Coords.get("board_center")
+                Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
+                lastOpAt = now; lastStatus = "自动: 上阵"; return
+            }
             // 卖牌：金币少时点备战席一格打开详情面板 → 点 🗑 出售按钮（0.88,0.90）
             if (st.gold <= 4 && st.level in 1..8) {
                 val b = Coords.get("bench_unit"); val se = Coords.get("sell")
