@@ -33,6 +33,7 @@ class Pipeline(ctx: Context) {
 
     fun start(intervalMs: Long = 1200L) {
         if (running) return
+        Coords.load(); Coords.ensureFile()
         running = true
         lastStatus = "截图运行中"
         th = Thread {
@@ -74,27 +75,32 @@ class Pipeline(ctx: Context) {
         try {
             // 卖牌：金币少时点备战席一格打开详情面板 → 点 🗑 出售按钮（0.88,0.90）
             if (st.gold <= 4 && st.level in 1..8) {
-                Sh.tap(0.28f * screenW, 0.88f * screenH)
+                val b = Coords.get("bench_unit"); val se = Coords.get("sell")
+                Sh.tap(b[0] * screenW, b[1] * screenH)
                 Thread.sleep(250)
-                Sh.tap(0.88f * screenW, 0.90f * screenH)
+                Sh.tap(se[0] * screenW, se[1] * screenH)
                 lastOpAt = now; lastStatus = "自动: 卖牌"; return
             }
             // 有装备且有棋子 → 把第一格装备拖给英雄（棋盘中心）
             if (st.items.isNotEmpty() && st.board.isNotEmpty()) {
-                Sh.swipe(0.085f * screenW, 0.14f * screenH, 0.5f * screenW, 0.5f * screenH, 300)
+                val itm = Coords.get("item"); val bc = Coords.get("board_center")
+                Sh.swipe(itm[0] * screenW, itm[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
                 lastOpAt = now; lastStatus = "自动: 给装 " + st.items.first(); return
             }
             // 商店开着且金币足够 → 刷新
             if (st.shop.isNotEmpty() && st.gold >= 6) {
-                Sh.tap(0.93f * screenW, 0.66f * screenH)
+                val rf = Coords.get("refresh")
+                Sh.tap(rf[0] * screenW, rf[1] * screenH)
                 lastOpAt = now; lastStatus = "自动: 刷新"; return
             }
             if (st.gold >= 4 && st.level in 1..8) {
-                Sh.tap(0.08f * screenW, 0.88f * screenH); lastOpAt = now
+                val lv = Coords.get("levelup")
+                Sh.tap(lv[0] * screenW, lv[1] * screenH); lastOpAt = now
                 lastStatus = "自动: 升级"; return
             }
             if (st.shop.isNotEmpty() && st.gold >= 3) {
-                Sh.tap(0.24f * screenW, 0.30f * screenH); lastOpAt = now
+                val by = Coords.get("buy")
+                Sh.tap(by[0] * screenW, by[1] * screenH); lastOpAt = now
                 lastStatus = "自动: 买牌 " + st.shop.first()
             }
         } catch (t: Throwable) { lastError = "自动操作失败: $t" }

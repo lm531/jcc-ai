@@ -19,6 +19,14 @@ class RuleDecisionEngine : DecisionEngine {
         }
         if (its.isNotEmpty() && state.board.isNotEmpty())
             cs.add(Candidate("装备给主C: " + its.first(), 0.60, 0.55, "装备被占用", "把 ${its.first()} 装到棋盘核心英雄"))
+        // 经济规则：每 10 金 1 利息，封顶 5（50 金）；血量 <=40 时 D 牌保命
+        val interest = minOf(5, state.gold / 10)
+        if (state.hp <= 40)
+            cs.add(Candidate("D牌找战力(血量危险)", 0.75, 0.65, "金币会花光", "血量 ${state.hp}<=40，用利息换战力"))
+        else if (state.gold >= 50)
+            cs.add(Candidate("存钱吃利息(已满 5 利息)", 0.80, 0.70, "短期战力不涨", "金币 ${state.gold}>=50，利息上限 5；超出 50 的部分该花"))
+        else
+            cs.add(Candidate("存钱吃利息($interest/5)", 0.70, 0.60, "短期战力不涨", "每 10 金 1 利息，目标 50 金"))
         val best = cs.maxByOrNull { it.score } ?: Candidate("存钱", 0.5, 0.5, "无", "无可用信息")
         return Decision(state, cs, best, "基于金币/等级/商店的规则建议")
     }
