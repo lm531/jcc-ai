@@ -12,7 +12,7 @@ class StateBridge(
     private val vision: VisionEngine,
     private val decision: DecisionEngine,
     var frameSource: FrameSource? = null,
-    private val minConfirmFrames: Int = 2,
+    private val minConfirmFrames: Int = 1,
     private val minConfidence: Float = 0.5f,
     private val staleMs: Long = 5000L
 ) {

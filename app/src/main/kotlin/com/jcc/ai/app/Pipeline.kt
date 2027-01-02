@@ -35,7 +35,7 @@ class Pipeline(ctx: Context) {
     fun setScreenSize(w: Int, h: Int) { screenW = w; screenH = h }
     private var th: Thread? = null
 
-    fun start(intervalMs: Long = 200L) {
+    fun start(intervalMs: Long = 120L) {
         if (running) return
         Coords.load(); Coords.ensureFile()
         running = true
@@ -69,7 +69,7 @@ class Pipeline(ctx: Context) {
                             lastScoutAt = System.currentTimeMillis()
                             lastStatus = "自动: 侦察完成 ${enemyCells.size} 个单位"
                         }
-                    } else if (dec == null && bridge.stable.gold > 0 && autoOps) autoAct(bridge.stable)
+                    } else if (bridge.stable.gold > 0 && autoOps) autoAct(bridge.stable)
                     frames++
                     lastResult = bridge.lastRaw
                     lastDecision = dec
@@ -91,7 +91,7 @@ class Pipeline(ctx: Context) {
     private fun autoAct(st: GameState) {
         if (screenW <= 0 || screenH <= 0) return
         val now = System.currentTimeMillis()
-        if (now - lastOpAt < 2000L) return
+        if (now - lastOpAt < 300L) return
         try {
             if (st.orbX >= 0f && st.orbY >= 0f) {
                 Sh.tap(st.orbX * screenW, st.orbY * screenH)
