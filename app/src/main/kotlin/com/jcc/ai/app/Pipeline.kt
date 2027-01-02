@@ -102,24 +102,49 @@ class Pipeline(ctx: Context) {
                 Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
                 lastOpAt = now; lastStatus = "自动: 上阵 " + st.bench.first(); return
             }
-            // 自动站位：高费(>=3)放后排(row 3)，低费放前排(row 0)
-            if (st.shop.isEmpty()) {
-                for (i in 0 until 28) {
-                    val nm = st.board.getOrNull(i) ?: continue
+            // 自动站位（BattleSim 选优）：候选布局里挑胜率最高的；对手未知时用自己当镜像
+            val rawBoard = bridge.lastRaw?.board ?: emptyList()
+            if (st.shop.isEmpty() && rawBoard.isNotEmpty() && rawBoard.size <= 10) {
+                val mine = rawBoard.mapNotNull { d ->
+                    val nm = d.name ?: return@mapNotNull null
                     val cost = com.jcc.ai.decision.HeroTraits.cost[nm] ?: 2
-                    val row = i / 7; val col = i % 7
-                    val tr = if (cost >= 3) 3 else 0
-                    val need = if (cost >= 3) row < 2 else row > 1
-                    if (!need) continue
-                    for (dc in 0..6) {
-                        val cc = col + if (dc % 2 == 0) dc / 2 else -(dc + 1) / 2
-                        if (cc !in 0..6) continue
-                        val ti = tr * 7 + cc
-                        if (st.board.getOrNull(ti) == null) {
-                            Sh.swipe((0.33f + col * 0.065f) * screenW, (0.30f + row * 0.105f) * screenH,
-                                (0.33f + cc * 0.065f) * screenW, (0.30f + tr * 0.105f) * screenH, 300)
-                            lastOpAt = now; lastStatus = "自动: 站位 " + nm; return
+                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.index) to cost
+                }
+                if (mine.isNotEmpty()) {
+                    val units = mine.map { it.first }
+                    val enemy = enemyCells.ifEmpty { units }
+                    val cells = units.map { it.cell }
+                    val cands = ArrayList<List<Int>>()
+                    cands.add(cells)
+                    // 低费前排 / 高费后排
+                    val order = mine.sortedBy { it.second }
+                    val lowFront = ArrayList<Int>(); val used = BooleanArray(28)
+                    for ((k, x) in order.withIndex()) {
+                        val row = if (x.second >= 3) 3 else 0
+                        var col = cells[k] % 7
+                        var cell = row * 7 + col
+                        if (used[cell]) { for (c in 0..6) { val t = row * 7 + c; if (!used[t]) { cell = t; break } } }
+                        used[cell] = true; lowFront.add(cell)
+                    }
+                    cands.add(lowFront)
+                    // 随机 12 个布局
+                    val rnd = java.util.Random(7)
+                    repeat(12) {
+                        val u2 = BooleanArray(28); val lay = ArrayList<Int>()
+                        for (c in cells) {
+                            var cell: Int; var tries = 0
+                            do { cell = rnd.nextInt(28); tries++ } while ((u2[cell] || cell in lay) && tries < 40)
+                            if (cell in lay) { cell = cells[lay.size]; if (cell in lay) return@repeat }
+                            u2[cell] = true; lay.add(cell)
                         }
+                        if (lay.size == cells.size) cands.add(lay)
+                    }
+                    val (best, rate) = com.jcc.ai.simulator.BattleSim.bestLayout(units, enemy, cands, 24)
+                    for (i in units.indices) if (i < best.size && units[i].cell != best[i]) {
+                        val from = units[i].cell; val to = best[i]
+                        Sh.swipe((0.33f + (from % 7) * 0.065f) * screenW, (0.30f + (from / 7) * 0.105f) * screenH,
+                            (0.33f + (to % 7) * 0.065f) * screenW, (0.30f + (to / 7) * 0.105f) * screenH, 300)
+                        lastOpAt = now; lastStatus = "自动: 站位 ${units[i].name} (胜率 ${"%.0f".format(rate * 100)}%)"; return
                     }
                 }
             }
