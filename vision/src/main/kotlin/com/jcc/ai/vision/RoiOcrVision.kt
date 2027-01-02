@@ -35,6 +35,9 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
         val rd = read(0.37f, 0.0f, 0.08f, 0.055f)
         val xpR = read(0.03f, 0.72f, 0.055f, 0.07f)
+        // 画面类型判定：5 个卡位中 ≥2 个高置信度名称 → 商店画面
+        val shopOpen = shop.count { it.name != null } >= 2
+        if (!shopOpen) { for (k in shop.indices) shop[k] = shop[k].copy(name = null) }
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
