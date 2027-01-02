@@ -18,6 +18,7 @@ data class VisionResult(
     val level: Int? = null,
     val round: String? = null,
     val xp: Int? = null,
+    val traits: Map<String, Int> = emptyMap(),
     val orbX: Float? = null,
     val orbY: Float? = null,
     val confidence: Float = 0f,

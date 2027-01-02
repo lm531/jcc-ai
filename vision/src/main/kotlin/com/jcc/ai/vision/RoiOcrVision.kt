@@ -52,6 +52,15 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
             }
             if (cnt >= 2) { orbX = sx / cnt / sw; orbY = sy / cnt / sh }
         } catch (_: Throwable) { }
+        // 左侧羁绊列：6 条横条 OCR，抓 名字 + 数字
+        val traitMap = HashMap<String, Int>()
+        try {
+            for (i in 0 until 6) {
+                val rr = read(0.03f, 0.06f + i * 0.075f, 0.14f, 0.07f)
+                val m = Regex("([\\u4e00-\\u9fff]{2,6}).*?(\\d+)").find(rr.text)
+                if (m != null) traitMap[m.groupValues[1]] = m.groupValues[2].toIntOrNull() ?: 1
+            }
+        } catch (_: Throwable) { }
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
@@ -71,6 +80,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
             items = itemList,
             gold = parseInt(g.text), level = parseInt(lv.text),
             xp = xpR.text.substringBefore('/').filter { it.isDigit() }.toIntOrNull(),
+            traits = traitMap,
             orbX = orbX, orbY = orbY,
             round = Regex("[0-9]+\\s*-\\s*[0-9]+").find(rd.text)?.value?.replace(" ", "")
                 ?: rd.text.trim().ifEmpty { null },
