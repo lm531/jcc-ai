@@ -3,7 +3,7 @@ package com.jcc.ai.vision
 import android.graphics.Bitmap
 
 /** 真实画面识别：对全屏 Frame 按 ROI 裁切后跑 PP-OCR，识别商店五卡/金币/等级/回合。 */
-class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateItemDetector? = null) : VisionEngine {
+class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateItemDetector? = null, private val ctx: android.content.Context? = null) : VisionEngine {
     override fun start(capture: FrameSource): Boolean = true
     override fun stop() {}
 
@@ -36,6 +36,24 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         val rd = read(0.37f, 0.0f, 0.08f, 0.055f)
         val xpR = read(0.03f, 0.72f, 0.055f, 0.07f)
         // 画面类型判定：5 个卡位中 ≥2 个高置信度名称 → 商店画面
+        // 英雄头像模板：商店里读出卡名后，裁卡面存成模板（同名只存一次）
+        try {
+            val dir = ctx?.getExternalFilesDir("hero_templates")
+            if (dir != null) {
+                if (!dir.exists()) dir.mkdirs()
+                for ((i, c) in shop.withIndex()) {
+                    val nm = c.name ?: continue
+                    if (c.confidence < 0.6f) continue
+                    val f = java.io.File(dir, nm.replace('/', '_') + ".png")
+                    if (f.exists()) continue
+                    val cx = (cardXs[i] * W).toInt(); val cw = (0.135f * W).toInt().coerceAtMost(W - cx)
+                    val cy = (0.05f * H).toInt(); val ch = (0.35f * H).toInt().coerceAtMost(H - cy)
+                    val cb = Bitmap.createBitmap(bmp, cx, cy, cw, ch)
+                    java.io.FileOutputStream(f).use { cb.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    cb.recycle()
+                }
+            }
+        } catch (_: Throwable) { }
         val shopOpen = shop.count { it.name != null } >= 2
         if (!shopOpen) { for (k in shop.indices) shop[k] = shop[k].copy(name = null) }
         // 捡球：找画面里的黄色金币球（颜色聚类，粗略取质心）

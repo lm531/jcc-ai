@@ -15,7 +15,7 @@ import com.jcc.ai.vision.VisionResult
 class Pipeline(ctx: Context) {
     val ocr: OnnxOcrModule by lazy { OnnxOcrModule(ctx.applicationContext) }
     val source = ShizukuFrameSource()
-    val vision: RoiOcrVision by lazy { RoiOcrVision(ocr, com.jcc.ai.vision.TemplateItemDetector(ctx.applicationContext)) }
+    val vision: RoiOcrVision by lazy { RoiOcrVision(ocr, com.jcc.ai.vision.TemplateItemDetector(ctx.applicationContext), ctx.applicationContext) }
     val engine = RuleDecisionEngine()
     val bridge: StateBridge by lazy { StateBridge(vision, engine, source) }
 
