@@ -60,7 +60,7 @@ class Pipeline(ctx: Context) {
                                 enemyCells = rb.mapNotNull { d ->
                                     val nm = d.name ?: return@mapNotNull null
                                     val cost = com.jcc.ai.decision.HeroTraits.cost[nm] ?: 2
-                                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.index)
+                                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.cell)
                                 }
                             }
                             val ma = Coords.get("my_avatar")
@@ -128,7 +128,7 @@ class Pipeline(ctx: Context) {
                 val mine = rawBoard.mapNotNull { d ->
                     val nm = d.name ?: return@mapNotNull null
                     val cost = com.jcc.ai.decision.HeroTraits.cost[nm] ?: 2
-                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.index) to cost
+                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.cell) to cost
                 }
                 if (mine.isNotEmpty()) {
                     val units = mine.map { it.first }
