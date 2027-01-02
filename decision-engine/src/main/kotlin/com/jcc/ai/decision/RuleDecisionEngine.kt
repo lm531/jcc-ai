@@ -16,8 +16,13 @@ class RuleDecisionEngine : DecisionEngine {
             }
             cs.add(Candidate("买 " + pick, 0.62, 0.55, "金币会减少", "羁绊评分 $pickScore 最高（商店+场上）"))
         }
-        if (state.level < 9 && state.gold >= 4)
-            cs.add(Candidate("升级", 0.70, 0.60, "金币降到4以下", "等级低于9且金币≥4"))
+        if (state.level < 9 && state.gold >= 4) {
+            val after = state.gold - 4
+            if (after / 10 >= state.gold / 10)
+                cs.add(Candidate("升级", 0.70, 0.60, "金币降到4以下", "等级低于9且金币≥4"))
+            else
+                cs.add(Candidate("先不升级(会掉利息)", 0.55, 0.50, "等级暂时不涨", "花 4 金会让利息从 ${state.gold/10} 掉到 ${after/10}"))
+        }
         if (state.gold >= 50)
             cs.add(Candidate("刷新商店(D)", 0.55, 0.45, "花2金币", "金币充足可D牌"))
         cs.add(Candidate("存钱吃利息", 0.65, 0.50, "短期战力不涨", "金币越多利息越高"))

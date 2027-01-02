@@ -69,8 +69,12 @@ object HeroTraits {
         "巴德" to listOf("木灵族", "神谕"),
     )
 
+    private val traitAlias = mapOf("新星特工队" to "新星特攻队")
+    fun normTrait(n: String): String = traitAlias[n] ?: n
+
     fun shared(a: String, b: String): Int {
-        val ta = traits[a] ?: return 0; val tb = traits[b]?.toSet() ?: return 0
-        return ta.count { it in tb }
+        val ta = traits[a] ?: return 0; val tb = traits[b] ?: return 0
+        val nb = tb.map { normTrait(it) }.toSet()
+        return ta.count { normTrait(it) in nb }
     }
 }

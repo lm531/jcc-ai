@@ -314,9 +314,13 @@ object ItemData {
         "石像鬼石板甲" to listOf("锁子甲", "负极斗篷"),
     )
 
+    private val aliases = mapOf("暴风大剑" to "暴风之剑")
+
+    fun normalize(name: String): String = aliases[name] ?: name
+
     fun combine(a: String, b: String): String? {
-        val key = listOf(a, b).sorted()
-        for ((name, parts) in recipes) if (parts.sorted() == key) return name
+        val key = listOf(normalize(a), normalize(b)).sorted()
+        for ((name, parts) in recipes) if (parts.map { normalize(it) }.sorted() == key) return name
         return null
     }
 }
