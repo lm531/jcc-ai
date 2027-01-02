@@ -72,6 +72,16 @@ class Pipeline(ctx: Context) {
         val now = System.currentTimeMillis()
         if (now - lastOpAt < 2000L) return
         try {
+            // 有装备且有棋子 → 把第一格装备拖给英雄（棋盘中心）
+            if (st.items.isNotEmpty() && st.board.isNotEmpty()) {
+                Sh.swipe(0.085f * screenW, 0.14f * screenH, 0.5f * screenW, 0.5f * screenH, 300)
+                lastOpAt = now; lastStatus = "自动: 给装 " + st.items.first(); return
+            }
+            // 商店开着且金币足够 → 刷新
+            if (st.shop.isNotEmpty() && st.gold >= 6) {
+                Sh.tap(0.93f * screenW, 0.66f * screenH)
+                lastOpAt = now; lastStatus = "自动: 刷新"; return
+            }
             if (st.gold >= 4 && st.level in 1..8) {
                 Sh.tap(0.08f * screenW, 0.88f * screenH); lastOpAt = now
                 lastStatus = "自动: 升级"; return
