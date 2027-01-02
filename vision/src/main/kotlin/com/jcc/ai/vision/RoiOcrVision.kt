@@ -33,7 +33,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         }
         val g = read(0.90f, 0.84f, 0.09f, 0.11f)
         val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
-        val rd = read(0.38f, 0.005f, 0.06f, 0.05f)
+        val rd = read(0.37f, 0.0f, 0.08f, 0.055f)
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
