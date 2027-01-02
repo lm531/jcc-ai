@@ -67,52 +67,47 @@ class Pipeline(ctx: Context) {
         }.also { it.isDaemon = true; it.name = "jcc-pipeline" }.also { it.start() }
     }
 
-    /** 自动操作：只做最低风险的两件事（升级/买第一张），坐标按 2688x1216 比例换算。 */
+    /** 自动操作：按优先级 捡球 → 买牌 → 升级 → 刷新 → 给装 → 上阵 → 卖牌(备战席满)。 */
     private fun autoAct(st: GameState) {
         if (screenW <= 0 || screenH <= 0) return
         val now = System.currentTimeMillis()
         if (now - lastOpAt < 2000L) return
         try {
-            // 捡球：画面里有黄色球就点它
             if (st.orbX >= 0f && st.orbY >= 0f) {
                 Sh.tap(st.orbX * screenW, st.orbY * screenH)
                 lastOpAt = now; lastStatus = "自动: 捡球"; return
             }
-            // 上阵：把备战席第一格拖到棋盘中心
-            if (st.shop.isEmpty() && st.board.isEmpty() && st.gold >= 0 && now - lastOpAt > 3000L) {
-                val b = Coords.get("bench_unit"); val bc = Coords.get("board_center")
-                Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
-                lastOpAt = now; lastStatus = "自动: 上阵"; return
-            }
-            // 卖牌：金币少时点备战席一格打开详情面板 → 点 🗑 出售按钮（0.88,0.90）
-            if (st.gold <= 4 && st.level in 1..8) {
-                val b = Coords.get("bench_unit"); val se = Coords.get("sell")
-                Sh.tap(b[0] * screenW, b[1] * screenH)
-                Thread.sleep(250)
-                Sh.tap(se[0] * screenW, se[1] * screenH)
-                lastOpAt = now; lastStatus = "自动: 卖牌"; return
-            }
-            // 有装备且有棋子 → 把第一格装备拖给英雄（棋盘中心）
-            if (st.items.isNotEmpty() && st.board.isNotEmpty()) {
-                val itm = Coords.get("item"); val bc = Coords.get("board_center")
-                Sh.swipe(itm[0] * screenW, itm[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
-                lastOpAt = now; lastStatus = "自动: 给装 " + st.items.first(); return
-            }
-            // 商店开着且金币足够 → 刷新
-            if (st.shop.isNotEmpty() && st.gold >= 6) {
-                val rf = Coords.get("refresh")
-                Sh.tap(rf[0] * screenW, rf[1] * screenH)
-                lastOpAt = now; lastStatus = "自动: 刷新"; return
+            if (st.shop.isNotEmpty() && st.gold >= 1) {
+                val by = Coords.get("buy")
+                Sh.tap(by[0] * screenW, by[1] * screenH); lastOpAt = now
+                lastStatus = "自动: 买牌 " + st.shop.first(); return
             }
             if (st.gold >= 4 && st.level in 1..8) {
                 val lv = Coords.get("levelup")
                 Sh.tap(lv[0] * screenW, lv[1] * screenH); lastOpAt = now
                 lastStatus = "自动: 升级"; return
             }
-            if (st.shop.isNotEmpty() && st.gold >= 1) {
-                val by = Coords.get("buy")
-                Sh.tap(by[0] * screenW, by[1] * screenH); lastOpAt = now
-                lastStatus = "自动: 买牌 " + st.shop.first()
+            if (st.shop.isNotEmpty() && st.gold >= 50) {
+                val rf = Coords.get("refresh")
+                Sh.tap(rf[0] * screenW, rf[1] * screenH); lastOpAt = now
+                lastStatus = "自动: 刷新"; return
+            }
+            if (st.items.isNotEmpty() && st.board.isNotEmpty()) {
+                val itm = Coords.get("item"); val bc = Coords.get("board_center")
+                Sh.swipe(itm[0] * screenW, itm[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
+                lastOpAt = now; lastStatus = "自动: 给装 " + st.items.first(); return
+            }
+            if (st.bench.isNotEmpty()) {
+                val b = Coords.get("bench_unit"); val bc = Coords.get("board_center")
+                Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
+                lastOpAt = now; lastStatus = "自动: 上阵 " + st.bench.first(); return
+            }
+            if (st.bench.size >= 8) {
+                val b = Coords.get("bench_unit"); val se = Coords.get("sell")
+                Sh.tap(b[0] * screenW, b[1] * screenH)
+                Thread.sleep(250)
+                Sh.tap(se[0] * screenW, se[1] * screenH)
+                lastOpAt = now; lastStatus = "自动: 卖牌"; return
             }
         } catch (t: Throwable) { lastError = "自动操作失败: $t" }
     }
