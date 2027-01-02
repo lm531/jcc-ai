@@ -98,7 +98,7 @@ class Pipeline(ctx: Context) {
                 Sh.tap(lv[0] * screenW, lv[1] * screenH); lastOpAt = now
                 lastStatus = "自动: 升级"; return
             }
-            if (st.shop.isNotEmpty() && st.gold >= 3) {
+            if (st.shop.isNotEmpty() && st.gold >= 1) {
                 val by = Coords.get("buy")
                 Sh.tap(by[0] * screenW, by[1] * screenH); lastOpAt = now
                 lastStatus = "自动: 买牌 " + st.shop.first()
