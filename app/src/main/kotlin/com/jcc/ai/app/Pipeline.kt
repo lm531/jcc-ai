@@ -17,6 +17,8 @@ class Pipeline(ctx: Context) {
     val source = ShizukuFrameSource()
     val vision: RoiOcrVision by lazy { RoiOcrVision(ocr, com.jcc.ai.vision.TemplateItemDetector(ctx.applicationContext), ctx.applicationContext) }
     val engine = RuleDecisionEngine()
+    private val wxq = WxqAuto(ocr)
+    @Volatile var mode = "jcc"
     val bridge: StateBridge by lazy { StateBridge(vision, engine, source) }
 
     @Volatile var running = false; private set
@@ -38,12 +40,14 @@ class Pipeline(ctx: Context) {
     fun start(intervalMs: Long = 120L) {
         if (running) return
         Coords.load(); Coords.ensureFile()
+        try { val f = java.io.File("/sdcard/DSH-Go/jcc_mode.txt"); if (f.exists()) mode = f.readText().trim() } catch (_: Throwable) {}
         running = true
         lastStatus = "截图运行中"
         th = Thread {
             while (running) {
                 val t0 = System.currentTimeMillis()
                 try {
+                    if (mode == "wxq") { wxq.screenW = screenW; wxq.screenH = screenH; wxq.tick(); frames++; lastStatus = "万象棋: " + wxq.status; Thread.sleep(120); continue }
                     if (!Sh.alive()) {
                         lastStatus = "Shizuku 未连接"; lastError = "Shizuku 服务未运行"
                         Thread.sleep(intervalMs); continue
