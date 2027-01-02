@@ -39,7 +39,8 @@ class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
         return VisionResult(
             shop = shop,
             gold = parseInt(g.text), level = parseInt(lv.text),
-            round = rd.text.trim().ifEmpty { null },
+            round = Regex("[0-9]+\\s*-\\s*[0-9]+").find(rd.text)?.value?.replace(" ", "")
+                ?: rd.text.trim().ifEmpty { null },
             confidence = conf, timestampMs = System.currentTimeMillis()
         )
     }
