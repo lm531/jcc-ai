@@ -31,7 +31,7 @@ class Pipeline(ctx: Context) {
     fun setScreenSize(w: Int, h: Int) { screenW = w; screenH = h }
     private var th: Thread? = null
 
-    fun start(intervalMs: Long = 1200L) {
+    fun start(intervalMs: Long = 200L) {
         if (running) return
         Coords.load(); Coords.ensureFile()
         running = true
@@ -76,7 +76,7 @@ class Pipeline(ctx: Context) {
                     lastError = "循环异常: $t"
                 }
                 ocrMs = System.currentTimeMillis() - t0
-                val sleep = (intervalMs - (System.currentTimeMillis() - t0)).coerceAtLeast(50)
+                val sleep = (intervalMs - (System.currentTimeMillis() - t0)).coerceAtLeast(20)
                 try { Thread.sleep(sleep) } catch (ie: InterruptedException) { }
             }
             lastStatus = "已停止"
