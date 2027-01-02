@@ -26,7 +26,11 @@ class Pipeline(ctx: Context) {
     @Volatile var lastError: String? = null
     @Volatile var lastStatus = "未启动"
     @Volatile var autoOps: Boolean = false   // 自动操作开关（默认关）
+    @Volatile var enemyCells: List<com.jcc.ai.simulator.SimUnit> = emptyList()
     private var lastOpAt = 0L
+    private var lastScoutAt = 0L
+    private var scouting = false
+    private var scoutStart = 0L
     private var screenW = 0; private var screenH = 0
     fun setScreenSize(w: Int, h: Int) { screenW = w; screenH = h }
     private var th: Thread? = null
