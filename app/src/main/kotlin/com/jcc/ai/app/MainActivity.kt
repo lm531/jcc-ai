@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
         CrashDump.install(applicationContext)
         super.onCreate(b)
         val pipeline = PipelineHolder.get(applicationContext)
+        val dm = resources.displayMetrics
+        pipeline.setScreenSize(maxOf(dm.widthPixels, dm.heightPixels), minOf(dm.widthPixels, dm.heightPixels))
         setContent { MaterialTheme { Screen(pipeline) } }
     }
 }
