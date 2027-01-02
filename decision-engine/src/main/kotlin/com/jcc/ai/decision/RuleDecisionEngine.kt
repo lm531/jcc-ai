@@ -12,6 +12,13 @@ class RuleDecisionEngine : DecisionEngine {
         if (state.gold >= 50)
             cs.add(Candidate("刷新商店(D)", 0.55, 0.45, "花2金币", "金币充足可D牌"))
         cs.add(Candidate("存钱吃利息", 0.65, 0.50, "短期战力不涨", "金币越多利息越高"))
+        val its = state.items
+        outer@ for (i in its.indices) for (j in i + 1 until its.size) {
+            val r = ItemData.combine(its[i], its[j])
+            if (r != null) { cs.add(Candidate("合成 $r", 0.72, 0.60, "消耗两件基础件", "${its[i]} + ${its[j]} -> $r")); break@outer }
+        }
+        if (its.isNotEmpty() && state.board.isNotEmpty())
+            cs.add(Candidate("装备给主C: " + its.first(), 0.60, 0.55, "装备被占用", "把 ${its.first()} 装到棋盘核心英雄"))
         val best = cs.maxByOrNull { it.score } ?: Candidate("存钱", 0.5, 0.5, "无", "无可用信息")
         return Decision(state, cs, best, "基于金币/等级/商店的规则建议")
     }
