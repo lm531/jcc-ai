@@ -3,7 +3,7 @@ package com.jcc.ai.vision
 import android.graphics.Bitmap
 
 /** 真实画面识别：对全屏 Frame 按 ROI 裁切后跑 PP-OCR，识别商店五卡/金币/等级/回合。 */
-class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
+class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateItemDetector? = null) : VisionEngine {
     override fun start(capture: FrameSource): Boolean = true
     override fun stop() {}
 
@@ -34,10 +34,23 @@ class RoiOcrVision(private val ocr: OnnxOcrModule) : VisionEngine {
         val g = read(0.90f, 0.84f, 0.09f, 0.11f)
         val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
         val rd = read(0.38f, 0.005f, 0.06f, 0.05f)
+        val itemList = ArrayList<ItemDetect>()
+        items?.let { det ->
+            for (i in 0..2) {
+                val ix = (0.062f * W).toInt(); val iy = ((0.085f + i * 0.115f) * H).toInt()
+                val iw = (0.041f * W).toInt().coerceAtLeast(1); val ih = (0.11f * H).toInt().coerceAtLeast(1)
+                if (ix + iw <= W && iy + ih <= H) {
+                    val c = Bitmap.createBitmap(bmp, ix, iy, iw, ih)
+                    val (nm, d) = det.best(c); c.recycle()
+                    if (nm != null && d <= 40) itemList.add(ItemDetect(i, nm, (1f - d / 255f)))
+                }
+            }
+        }
         bmp.recycle()
         val conf = maxOf(maxConf, if (confN == 0) 0f else confSum / confN)
         return VisionResult(
             shop = shop,
+            items = itemList,
             gold = parseInt(g.text), level = parseInt(lv.text),
             round = Regex("[0-9]+\\s*-\\s*[0-9]+").find(rd.text)?.value?.replace(" ", "")
                 ?: rd.text.trim().ifEmpty { null },
