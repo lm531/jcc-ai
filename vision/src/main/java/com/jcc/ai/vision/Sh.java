@@ -104,9 +104,23 @@ public class Sh {
 
     public static Bitmap capture() {
         try {
-            R r = run("screencap -p", 15000);
-            if (r.out == null || r.out.length < 100) return null;
-            return BitmapFactory.decodeByteArray(r.out, 0, r.out.length);
+            R r = run("screencap", 15000);
+            if (r.out != null && r.out.length >= 12) {
+                java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(r.out).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                int w = bb.getInt(0), h = bb.getInt(4);
+                if (w > 0 && h > 0 && w <= 20000 && h <= 20000) {
+                    long need = (long) w * h * 4L;
+                    int header = (int) (r.out.length - need);
+                    if (header >= 12 && header <= 64) {
+                        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                        bmp.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(r.out, header, (int) need));
+                        return bmp;
+                    }
+                }
+            }
+            R r2 = run("screencap -p", 15000);
+            if (r2.out == null || r2.out.length < 100) return null;
+            return BitmapFactory.decodeByteArray(r2.out, 0, r2.out.length);
         } catch (Throwable t) {
             Log.w("Shizuku", "截屏失败: " + t.getMessage());
             return null;
