@@ -17,6 +17,7 @@ data class VisionResult(
     val gold: Int? = null,
     val level: Int? = null,
     val round: String? = null,
+    val xp: Int? = null,
     val confidence: Float = 0f,
     val timestampMs: Long = System.currentTimeMillis()
 )

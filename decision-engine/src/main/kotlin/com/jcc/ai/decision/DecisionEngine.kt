@@ -9,6 +9,7 @@ data class GameState(
     val round: String = "",
     val gold: Int = 0,
     val level: Int = 1,
+    val xp: Int = 0,
     val hp: Int = 100,
     val shop: List<String> = emptyList(),
     val bench: List<String> = emptyList(),

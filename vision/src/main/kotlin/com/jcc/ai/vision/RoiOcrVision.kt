@@ -34,6 +34,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         val g = read(0.90f, 0.84f, 0.09f, 0.11f)
         val lv = read(0.085f, 0.88f, 0.045f, 0.09f)
         val rd = read(0.37f, 0.0f, 0.08f, 0.055f)
+        val xpR = read(0.03f, 0.72f, 0.055f, 0.07f)
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
@@ -52,6 +53,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
             shop = shop,
             items = itemList,
             gold = parseInt(g.text), level = parseInt(lv.text),
+            xp = xpR.text.substringBefore('/').filter { it.isDigit() }.toIntOrNull(),
             round = Regex("[0-9]+\\s*-\\s*[0-9]+").find(rd.text)?.value?.replace(" ", "")
                 ?: rd.text.trim().ifEmpty { null },
             confidence = conf, timestampMs = System.currentTimeMillis()
