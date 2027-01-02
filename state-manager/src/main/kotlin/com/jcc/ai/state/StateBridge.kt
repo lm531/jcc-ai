@@ -50,9 +50,8 @@ class StateBridge(
             shop = if (v.shop.any { it.name != null }) v.shop.mapNotNull { it.name } else stable.shop,
             bench = v.bench.mapNotNull { it.name },
             board = v.board.mapNotNull { it.name },
-            traits = stable.traits,
-            items = v.items.mapNotNull { it.name },
             traits = if (v.traits.isNotEmpty()) v.traits else stable.traits,
+            items = v.items.mapNotNull { it.name },
             winStreak = stable.winStreak,
             loseStreak = stable.loseStreak,
             opponentsHp = stable.opponentsHp
