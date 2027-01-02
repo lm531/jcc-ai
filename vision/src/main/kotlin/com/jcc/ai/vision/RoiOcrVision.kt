@@ -79,6 +79,41 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
                 if (m != null) traitMap[m.groupValues[1]] = m.groupValues[2].toIntOrNull() ?: 1
             }
         } catch (_: Throwable) { }
+        // 备战席头像匹配（模板来自商店卡面存下的 hero_templates/*.png）
+        val benchList = ArrayList<UnitDetect>()
+        try {
+            val dir = ctx?.getExternalFilesDir("hero_templates")
+            if (dir != null && dir.exists()) {
+                fun th(b: android.graphics.Bitmap): IntArray {
+                    val sm = android.graphics.Bitmap.createScaledBitmap(b, 16, 16, true)
+                    val px = IntArray(256); sm.getPixels(px, 0, 16, 0, 0, 16, 16); sm.recycle()
+                    for (k in px.indices) { val p = px[k]; px[k] = (((p shr 16) and 255) + ((p shr 8) and 255) + (p and 255)) / 3 }
+                    return px
+                }
+                val tpl = ArrayList<Pair<String, IntArray>>()
+                dir.listFiles()?.forEach { f ->
+                    if (f.name.endsWith(".png")) {
+                        val b = android.graphics.BitmapFactory.decodeFile(f.absolutePath)
+                        if (b != null) { tpl.add(f.name.removeSuffix(".png") to th(b)); b.recycle() }
+                    }
+                }
+                if (tpl.isNotEmpty()) {
+                    for (i in 0 until 9) {
+                        val bx = ((0.20f + i * 0.074f) * W).toInt(); val bw = (0.07f * W).toInt().coerceAtMost(W - bx)
+                        val by = (0.80f * H).toInt(); val bh = (0.12f * H).toInt().coerceAtMost(H - by)
+                        if (bw <= 0 || bh <= 0) continue
+                        val cb = Bitmap.createBitmap(bmp, bx, by, bw, bh)
+                        val c = th(cb); cb.recycle()
+                        var bn: String? = null; var bd = Int.MAX_VALUE
+                        for ((nm, tp) in tpl) {
+                            var d = 0; for (k in tp.indices) d += Math.abs(tp[k] - c[k]); d /= tp.size
+                            if (d < bd) { bd = d; bn = nm }
+                        }
+                        if (bn != null && bd <= 28) benchList.add(UnitDetect(i, bn, 1f - bd / 255f))
+                    }
+                }
+            }
+        } catch (_: Throwable) { }
         val itemList = ArrayList<ItemDetect>()
         items?.let { det ->
             for (i in 0..2) {
@@ -95,6 +130,7 @@ class RoiOcrVision(private val ocr: OnnxOcrModule, private val items: TemplateIt
         val conf = maxOf(maxConf, if (confN == 0) 0f else confSum / confN)
         return VisionResult(
             shop = shop,
+            bench = benchList,
             items = itemList,
             gold = parseInt(g.text), level = parseInt(lv.text),
             xp = xpR.text.substringBefore('/').filter { it.isDigit() }.toIntOrNull(),
