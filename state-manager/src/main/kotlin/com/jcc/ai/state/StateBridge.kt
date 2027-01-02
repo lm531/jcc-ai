@@ -64,6 +64,8 @@ class StateBridge(
         return d
     }
 
+    private fun qOrb(f: Float): Float = if (f < 0f) f else Math.round(f * 20f) / 20f
+
     fun isStale(now: Long = System.currentTimeMillis()): Boolean =
         lastAcceptedAt > 0 && now - lastAcceptedAt > staleMs
 }
