@@ -114,12 +114,12 @@ class Pipeline(ctx: Context) {
             }
             if (st.items.isNotEmpty() && st.board.isNotEmpty()) {
                 val itm = Coords.get("item"); val bc = Coords.get("board_center")
-                Sh.swipe(itm[0] * screenW, itm[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
+                Sh.swipe(itm[0] * screenW, itm[1] * screenH, bc[0] * screenW, bc[1] * screenH, 800)
                 lastOpAt = now; lastStatus = "自动: 给装 " + st.items.first(); return
             }
             if (st.bench.isNotEmpty()) {
                 val b = Coords.get("bench_unit"); val bc = Coords.get("board_center")
-                Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 300)
+                Sh.swipe(b[0] * screenW, b[1] * screenH, bc[0] * screenW, bc[1] * screenH, 800)
                 lastOpAt = now; lastStatus = "自动: 上阵 " + st.bench.first(); return
             }
             // 自动站位（BattleSim 选优）：候选布局里挑胜率最高的；对手未知时用自己当镜像
@@ -163,7 +163,7 @@ class Pipeline(ctx: Context) {
                     for (i in units.indices) if (i < best.size && units[i].cell != best[i]) {
                         val from = units[i].cell; val to = best[i]
                         Sh.swipe((0.33f + (from % 7) * 0.065f) * screenW, (0.30f + (from / 7) * 0.105f) * screenH,
-                            (0.33f + (to % 7) * 0.065f) * screenW, (0.30f + (to / 7) * 0.105f) * screenH, 300)
+                            (0.33f + (to % 7) * 0.065f) * screenW, (0.30f + (to / 7) * 0.105f) * screenH, 800)
                         lastOpAt = now; lastStatus = "自动: 站位 ${units[i].name} (胜率 ${"%.0f".format(rate * 100)}%)"; return
                     }
                 }

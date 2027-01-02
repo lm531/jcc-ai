@@ -131,6 +131,8 @@ public class Sh {
         sh("input tap " + (int) x + " " + (int) y);
     }
 
+    public static void keyevent(int code) { sh("input keyevent " + code); }
+
     public static void swipe(float x1, float y1, float x2, float y2, int ms) {
         sh("input swipe " + (int) x1 + " " + (int) y1 + " " + (int) x2 + " " + (int) y2
                 + " " + ms);
