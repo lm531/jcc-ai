@@ -49,7 +49,23 @@ class Pipeline(ctx: Context) {
                         Thread.sleep(intervalMs); continue
                     }
                     val dec = bridge.pump()
-                    if (dec == null && bridge.stable.gold > 0 && autoOps) autoAct(bridge.stable)
+                    if (scouting) {
+                        if (System.currentTimeMillis() - scoutStart > 900L) {
+                            val rb = bridge.lastRaw?.board ?: emptyList()
+                            if (rb.isNotEmpty()) {
+                                enemyCells = rb.mapNotNull { d ->
+                                    val nm = d.name ?: return@mapNotNull null
+                                    val cost = com.jcc.ai.decision.HeroTraits.cost[nm] ?: 2
+                                    com.jcc.ai.simulator.SimUnit(nm, 500 + 200 * cost, 40 + 12 * cost, 0.7f, if (cost >= 4) 3 else 1, d.index)
+                                }
+                            }
+                            val ma = Coords.get("my_avatar")
+                            Sh.tap(ma[0] * screenW, ma[1] * screenH)
+                            scouting = false
+                            lastScoutAt = System.currentTimeMillis()
+                            lastStatus = "自动: 侦察完成 ${enemyCells.size} 个单位"
+                        }
+                    } else if (dec == null && bridge.stable.gold > 0 && autoOps) autoAct(bridge.stable)
                     frames++
                     lastResult = bridge.lastRaw
                     lastDecision = dec
@@ -147,6 +163,13 @@ class Pipeline(ctx: Context) {
                         lastOpAt = now; lastStatus = "自动: 站位 ${units[i].name} (胜率 ${"%.0f".format(rate * 100)}%)"; return
                     }
                 }
+            }
+            // 侦察对手：点对手头像切视角，下轮采到棋盘后返回
+            if (st.shop.isEmpty() && now - lastScoutAt > 15000L) {
+                val oa = Coords.get("opp_avatar")
+                Sh.tap(oa[0] * screenW, oa[1] * screenH)
+                scouting = true; scoutStart = now; lastScoutAt = now
+                lastStatus = "自动: 侦察对手"; return
             }
             if (st.bench.size >= 8) {
                 val b = Coords.get("bench_unit"); val se = Coords.get("sell")

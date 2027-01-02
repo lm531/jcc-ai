@@ -12,7 +12,9 @@ object Coords {
         "sell" to floatArrayOf(0.88f, 0.90f),
         "bench_unit" to floatArrayOf(0.28f, 0.88f),
         "item" to floatArrayOf(0.085f, 0.14f),
-        "board_center" to floatArrayOf(0.50f, 0.50f)
+        "board_center" to floatArrayOf(0.50f, 0.50f),
+        "opp_avatar" to floatArrayOf(0.955f, 0.25f),
+        "my_avatar" to floatArrayOf(0.955f, 0.92f)
     )
     private val values = defaults.mapValues { it.value.copyOf() }.toMutableMap()
 
